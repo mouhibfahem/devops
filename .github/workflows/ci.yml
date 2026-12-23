@@ -70,7 +70,7 @@ jobs:
           go-version-file: go.mod
 
       # gosec cannot read Go 1.27 export data yet, so it analyses the code with Go 1.26
-      # (go.mod allows it). govulncheck below still checks the real go1.27.2 toolchain.
+      # (go.mod allows it). govulncheck below still checks the real go1.27.5 toolchain.
       - name: gosec — static analysis of the Go code
         env:
           GOTOOLCHAIN: go1.26.12
