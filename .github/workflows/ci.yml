@@ -38,6 +38,7 @@ jobs:
         run: go test -race -coverprofile=coverage.out ./...
 
       - name: Coverage summary
+        shell: bash # turns on pipefail, so a failure before "| tee" fails the step
         run: |
           go tool cover -func=coverage.out | tee coverage.txt
           echo "### Test coverage: $(tail -1 coverage.txt | awk '{print $3}')" >> "$GITHUB_STEP_SUMMARY"
@@ -79,6 +80,7 @@ jobs:
           gosec -fmt sarif -out reports/gosec.sarif -stdout -verbose=text ./...
 
       - name: govulncheck — known vulnerabilities in Go and dependencies
+        shell: bash # turns on pipefail, so a failure before "| tee" fails the step
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@latest
           govulncheck ./... | tee reports/govulncheck.txt

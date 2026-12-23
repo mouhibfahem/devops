@@ -42,3 +42,19 @@ func TestMetricsEndpoint(t *testing.T) {
 		}
 	}
 }
+
+func TestUnknownMethodsShareOneLabel(t *testing.T) {
+	captureLogs(t)
+	h := withObservability(NewRouter(NewStore()))
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("FOO0", "/cards", nil))
+	before := testutil.CollectAndCount(httpRequests)
+	for _, m := range []string{"FOO1", "FOO2", "FOO3"} {
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(m, "/cards", nil))
+	}
+	if after := testutil.CollectAndCount(httpRequests); after != before {
+		t.Fatalf("invented methods created %d new series", after-before)
+	}
+	if method(httptest.NewRequest(http.MethodDelete, "/", nil)) != "DELETE" {
+		t.Fatal("standard methods must keep their name")
+	}
+}
