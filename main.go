@@ -4,7 +4,6 @@ package main
 import (
 	"cmp"
 	"encoding/json"
-	"log"
 	"log/slog"
 	"math/rand/v2"
 	"net/http"
@@ -76,7 +75,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(v); err != nil {
-		log.Printf("error encoding JSON response: %v", err)
+		slog.Error("error encoding JSON response", "error", err)
 	}
 }
 
@@ -108,16 +107,17 @@ func NewRouter(s *Store) http.Handler {
 	})
 	mux.HandleFunc("POST /cards", func(w http.ResponseWriter, r *http.Request) {
 		var c Card
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&c); err != nil {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(&c); err != nil {
 			writeError(w, http.StatusBadRequest, "invalid JSON body")
 		} else if strings.TrimSpace(c.Question) == "" || strings.TrimSpace(c.Answer) == "" {
 			writeError(w, http.StatusBadRequest, "fields 'question' and 'answer' are required")
+		} else if s.Full() {
+			writeError(w, http.StatusInsufficientStorage, "card limit reached")
 		} else {
 			writeJSON(w, http.StatusCreated, s.Add(c))
 		}
 	})
-	// Quiz mode: a random question, without its answer.
-	mux.HandleFunc("GET /cards/random", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /cards/random", func(w http.ResponseWriter, r *http.Request) { // quiz: no answer
 		cards := s.List(r.URL.Query().Get("topic"))
 		if len(cards) == 0 {
 			writeError(w, http.StatusNotFound, "no cards available")
@@ -145,5 +145,5 @@ func main() {
 	server := &http.Server{Addr: ":" + port, Handler: withObservability(NewRouter(NewStore())),
 		ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	slog.Info("flashcards API listening", "port", port)
-	log.Fatal(server.ListenAndServe())
+	run(server)
 }

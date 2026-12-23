@@ -37,7 +37,18 @@ func route(r *http.Request) string {
 	return r.Pattern
 }
 
+// method returns the HTTP method, or "other" for a non-standard one: Go accepts any
+// method name, so using it raw would let clients create unlimited series (peer review on #15).
+func method(r *http.Request) string {
+	switch r.Method {
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch,
+		http.MethodDelete, http.MethodOptions, http.MethodConnect, http.MethodTrace:
+		return r.Method
+	}
+	return "other"
+}
+
 func observeRequest(r *http.Request, status int, d time.Duration) {
-	httpRequests.WithLabelValues(r.Method, route(r), strconv.Itoa(status)).Inc()
-	httpDuration.WithLabelValues(r.Method, route(r)).Observe(d.Seconds())
+	httpRequests.WithLabelValues(method(r), route(r), strconv.Itoa(status)).Inc()
+	httpDuration.WithLabelValues(method(r), route(r)).Observe(d.Seconds())
 }

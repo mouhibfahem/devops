@@ -222,7 +222,7 @@ ZAP reports before and after the fix:
 notes remain). Full reports (HTML/JSON) are artifacts of each pipeline run.
 
 Other hardening: distroless image without a shell, non-root user, request body
-limited to 1 MB, server timeouts, secrets only in GitHub secrets.
+limited to 8 KB, at most 1000 cards in memory, graceful shutdown on SIGTERM, server timeouts, secrets only in GitHub secrets.
 
 ## CI/CD
 

@@ -48,6 +48,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Card" }
         "400": { $ref: "#/components/responses/Error" }
+        "507": { $ref: "#/components/responses/Error" } # card limit (1000) reached
   /cards/random:
     get:
       summary: Quiz mode — a random question without its answer
