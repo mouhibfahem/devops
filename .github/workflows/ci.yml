@@ -73,9 +73,9 @@ jobs:
       # (go.mod allows it). govulncheck below still checks the real go1.27.2 toolchain.
       - name: gosec — static analysis of the Go code
         env:
-          GOTOOLCHAIN: go1.26.5
+          GOTOOLCHAIN: go1.26.12
         run: |
-          go install github.com/securego/gosec/v2/cmd/gosec@latest
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.31.0 # pinned: @latest broke the build when it raised its Go requirement
           mkdir -p reports
           gosec -fmt sarif -out reports/gosec.sarif -stdout -verbose=text ./...
 
